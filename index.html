@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monoambientes 3D</title>
+<meta name="claude:search" content="Maqueta 3D interactiva de una planta de cuatro monoambientes con pasillo y depósito. Permite hacer cortes, separar por piezas, acercarse a cada cuarto, ver electricidad y fontanería, y mover o agregar muebles.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="v"><div id="info"></div></div>
+<aside>
+<h1>Monoambientes 3D</h1>
+<div>Arrastra para girar, rueda o dos dedos para acercar. Arrastra un mueble para moverlo.</div>
+<h2>Plano</h2><div class="g" id="modes"></div>
+<h2>Acercar a</h2><div class="g" id="rooms"></div>
+<div class="g" style="margin-top:6px"><button id="solo">Ver solo este</button></div>
+<h2>Cortes y piezas</h2>
+<label>Corte en altura <input type="range" id="ch" min="0.15" max="2.6" step="0.05" value="2.6"></label>
+<label>Corte de frente a fondo <input type="range" id="cz" min="0" max="10" step="0.1" value="0"></label>
+<label>Corte de lado a lado <input type="range" id="cx" min="0" max="10" step="0.1" value="10"></label>
+<label>Separar en piezas <input type="range" id="ex" min="0" max="2" step="0.05" value="0"></label>
+<div class="g"><button id="top">Vista de planta</button><button id="iso">Vista 3D</button></div>
+<h2>Agregar mueble</h2><div class="g" id="add"></div>
+<h2>Mueble elegido</h2><div class="g"><button id="rot">Girar 90°</button><button id="del">Quitar</button><button id="res">Restaurar muebles</button></div>
+</aside>
+<script src="three.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
