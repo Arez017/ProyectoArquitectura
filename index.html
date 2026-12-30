@@ -2,29 +2,54 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Monoambientes 3D</title>
-<meta name="claude:search" content="Maqueta 3D interactiva de una planta de cuatro monoambientes con pasillo y depósito. Permite hacer cortes, separar por piezas, acercarse a cada cuarto, ver electricidad y fontanería, y mover o agregar muebles.">
+<!-- CAMBIO: descripción con los tres planos nuevos -->
+<meta name="claude:search" content="Maqueta 3D interactiva de una planta de cuatro monoambientes con pasillo, depósito y patio. Tiene tres planos: arquitectónico, eléctrico y sanitario. Se ven los cables, el agua y el desagüe por capas y en movimiento, en 3D o en plano con medidas, y se pueden hacer cortes, separar piezas y mover muebles.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="v"><div id="info"></div></div>
+<div id="v">
+  <div id="tags"></div>
+  <!-- CAMBIO: hoja con el plano visto desde arriba -->
+  <div id="hoja" hidden></div>
+  <div id="info" role="status"></div>
+</div>
 <aside>
 <h1>Monoambientes 3D</h1>
-<div>Arrastra para girar, rueda o dos dedos para acercar. Arrastra un mueble para moverlo.</div>
-<h2>Plano</h2><div class="g" id="modes"></div>
+<!-- CAMBIO: selector de los tres planos y de la vista -->
+<div class="seg" id="planos"></div>
+<div class="seg" id="vista"></div>
+<div id="distri"><h2>Distribución</h2><div class="g" id="modes"></div></div>
+<!-- CAMBIO: capas de cables y tuberías -->
+<section id="con">
+<h2>Conexiones</h2>
+<div id="capas"></div>
+<div class="g"><button id="flujo" aria-pressed="false">Ver cómo circula</button></div>
+</section>
+<section id="datos"></section>
+<div id="solo3d">
 <h2>Acercar a</h2><div class="g" id="rooms"></div>
-<div class="g" style="margin-top:6px"><button id="solo">Ver solo este</button></div>
+<div class="g top"><button id="solo" aria-pressed="false">Ver solo este</button></div>
+<h2>Ver</h2>
+<label class="ck"><input type="checkbox" id="etq" checked> Etiquetas</label>
+<label class="ck"><input type="checkbox" id="mob" checked> Muebles</label>
+<label>Transparencia de muros <input type="range" id="tr" min="0" max="0.95" step="0.05" value="0"></label>
 <h2>Cortes y piezas</h2>
-<label>Corte en altura <input type="range" id="ch" min="0.15" max="2.6" step="0.05" value="2.6"></label>
+<label>Corte en altura <input type="range" id="ch" min="0.15" max="2.6" step="0.05" value="1.6"></label>
 <label>Corte de frente a fondo <input type="range" id="cz" min="0" max="10" step="0.1" value="0"></label>
 <label>Corte de lado a lado <input type="range" id="cx" min="0" max="10" step="0.1" value="10"></label>
 <label>Separar en piezas <input type="range" id="ex" min="0" max="2" step="0.05" value="0"></label>
-<div class="g"><button id="top">Vista de planta</button><button id="iso">Vista 3D</button></div>
+<div class="g top"><button id="top">Desde arriba</button><button id="iso">Vista 3D</button></div>
+<div id="muebles">
 <h2>Agregar mueble</h2><div class="g" id="add"></div>
 <h2>Mueble elegido</h2><div class="g"><button id="rot">Girar 90°</button><button id="del">Quitar</button><button id="res">Restaurar muebles</button></div>
+</div>
+</div>
 </aside>
 <script src="three.min.js"></script>
+<script src="modelo.js"></script>
+<script src="planos.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
