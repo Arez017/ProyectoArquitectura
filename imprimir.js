@@ -1,0 +1,83 @@
+// NUEVO: apartado de impresión. Arma hojas a escala (en milímetros), con vista previa, y las imprime o las guarda en PDF.
+const PAPEL={carta:[216,279],oficio:[216,330],a4:[210,297],a3:[297,420]};
+// ppm: puntos del dibujo por cada metro real; con eso sale la escala
+const HOJAS={a:{t:'Plano arquitectónico, dormitorio de 2,90 m',m:'a',ppm:51,i:0},b:{t:'Plano arquitectónico, dormitorio de 2,30 m',m:'b',ppm:51,i:0},e:{t:'Plano eléctrico',m:'e',ppm:62,i:0},f:{t:'Plano sanitario',m:'f',ppm:43,i:0},d:{t:'Detalle de baños y lavaplatos',m:'f',ppm:106,i:1}};
+const ESCALAS=[20,25,50,75,100,125,150,200,250],TRAZO={toma:'7 4',ilum:'2 4',ducha:'10 4 2 4',agua:'8 4'};
+let fotos={},paginas=[];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+$('imp-hojas').innerHTML=Object.entries(HOJAS).map(([k,h])=>`<label class="ck"><input type="checkbox" id="imp-h-${k}" checked> ${h.t}</label>`).join('');
+
+// Foto de la maqueta para cada plano: usa la misma maqueta y luego deja todo como estaba
+function sacarFotos(ms){const ids=['mob','etq','med'],rs=['tr','ch','cz','cx','ex'],g={mode,room,solo,cam:{...cam,t:cam.t.clone()},c:ids.map(i=>$(i).checked),r:rs.map(i=>$(i).value)},W=1800,H=1240,z=1.7;
+ R.setPixelRatio(1);R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();
+ for(const m of ms){mode=m;solo=false;const a=m=='a'||m=='b';ids.forEach(i=>$(i).checked=true);$('mob').checked=a;$('tr').value=a?0:.8;$('ch').value=a?1.6:2.6;$('cz').value=0;$('cx').value=10;$('ex').value=0;
+  cam.a=-.5;cam.e=.95;build();focus('all');cam.r=m=='f'?35:24.5;draw();
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(R.domElement,0,0,W,H);
+  x.textAlign='center';x.textBaseline='middle';x.font=`700 ${13*z}px Arial,sans-serif`;
+  for(const q of etiquetas(W,H,z)){const w=q.a*2,h=(q.t.cota?17:22)*z;x.fillStyle=q.t.cota?'#14263f':'#fff';x.fillRect(q.x-w/2,q.y-h/2,w,h);if(!q.t.cota){x.strokeStyle='#1f3864';x.lineWidth=2;x.strokeRect(q.x-w/2,q.y-h/2,w,h)}x.fillStyle=q.t.cota?'#fff':'#14263f';x.fillText(q.t.e.textContent,q.x,q.y)}
+  fotos[m]={c,url:c.toDataURL('image/jpeg',.9),r:H/W}}
+ mode=g.mode;solo=g.solo;ids.forEach((i,k)=>$(i).checked=g.c[k]);rs.forEach((i,k)=>$(i).value=g.r[k]);R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(V.clientWidth,V.clientHeight);C.aspect=V.clientWidth/V.clientHeight||1;C.updateProjectionMatrix();
+ build();focus(g.room);Object.assign(cam,g.cam);draw()}
+
+const T=(t,x,y,s,o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="#14263f" ${o}>${esc(t)}</text>`;
+function partir(t,n){const o=[''];for(const p of t.split(' ')){if((o[o.length-1]+' '+p).trim().length>n)o.push(p);else o[o.length-1]=(o[o.length-1]+' '+p).trim()}return o}
+// Tabla de datos y pendientes en dos columnas; devuelve el dibujo y su alto
+function bloque(m,x,y,w){const d=DATOS[m],c=(w-8)/2,F=3,L=4.6;let a=T(d.t,x,y+4,3.6,'font-weight="700"'),h=9;
+ for(const [k,v] of d.f){const p=partir(v,Math.floor(c*.52/F/.5));a+=T(k,x,y+h+1,F);p.forEach((q,i)=>a+=T(q,x+c,y+h+1+i*3.8,F,'text-anchor="end"'));h+=L+(p.length-1)*3.8;a+=`<path d="M${x} ${y+h-2}h${c}" stroke="#b9c8da" stroke-width=".2"/>`}
+ let h2=0;if(d.l){const X=x+c+8;a+=T(d.p,X,y+4,3.6,'font-weight="700"');h2=9;for(const q of d.l){partir(q,Math.floor(c/F/.5)-3).forEach((r,i)=>{a+=T((i?'   ':'• ')+r,X,y+h2+1,F,'xml:space="preserve"');h2+=4});h2+=1}}
+ return {a,h:Math.max(h,h2)}}
+
+function hojas(){const [W,H]=PAPEL[$('imp-papel').value],bn=$('imp-bn').checked,con3d=$('imp-3d').checked,M=10,PIE=24,w=W-2*M,fin=H-M-PIE-3,sel=Object.keys(HOJAS).filter(k=>$('imp-h-'+k).checked);
+ const ms=[...new Set(sel.map(k=>HOJAS[k].m))];
+ if(con3d){const f=ms.filter(m=>!fotos[m]);if(f.length)sacarFotos(f)}
+ paginas=[];const datosDe={};
+ for(const k of sel){const h=HOJAS[k],s=PLANOS[h.m][h.i],vb=s.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number),mw=vb[2]/h.ppm,mh=vb[3]/h.ppm;
+  const ls=PLANOS['l'+(h.m=='b'?'a':h.m)][0],lv=ls.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number),lw=Math.min(w,lv[2]*.28),lh=lw*lv[3]/lv[2],top=M+12;
+  const E=ESCALAS.find(e=>mw*1000/e<=w&&mh*1000/e<=fin-top-lh-4)||300,pw=mw*1000/E,ph=mh*1000/E;
+  let a=T(h.t,M,M+6,5.5,'font-weight="700"')+s.replace('<svg ',`<svg x="${(W-pw)/2}" y="${top}" width="${pw}" height="${ph}" `)+ls.replace('<svg ',`<svg x="${(W-lw)/2}" y="${top+ph+3}" width="${lw}" height="${lh}" `),y=top+ph+lh+9;
+  if(!datosDe[h.m]){const b=bloque(h.m,M,y,w);if(y+b.h<=fin){a+=b.a;datosDe[h.m]=1}}
+  paginas.push({t:h.t,E,a,m:h.m})}
+ // vista 3D, con los datos debajo si no entraron en la hoja del plano
+ for(const m of ms){const p={t:'Vista 3D: '+MODES[m].toLowerCase(),a:'',m};if(con3d){const h=w*fotos[m].r;p.foto={x:M,y:M+12,w,h,m};p.a=T(p.t,M,M+6,5.5,'font-weight="700"')}
+  if(!datosDe[m]){if(!con3d){p.t='Datos: '+MODES[m].toLowerCase();p.a=T(p.t,M,M+6,5.5,'font-weight="700"')}p.a+=bloque(m,M,con3d?M+12+w*fotos[m].r+8:M+12,w).a}
+  if(p.a){let i=-1;paginas.forEach((q,j)=>{if(q.m==m)i=j});paginas.splice(i+1,0,p)}}
+ const hoy=new Date(),fe=[hoy.getDate(),hoy.getMonth()+1,hoy.getFullYear()].join('/'),pr=$('imp-prop').value.trim(),di=$('imp-dir').value.trim();
+ paginas.forEach((p,i)=>{const y=H-M-PIE,c=[0,.36,.6,.82,1].map(v=>M+w*v),cel=(j,t,v,yy=y)=>T(t,c[j]+2,yy+4,2.4,'fill-opacity=".7"')+T(v,c[j]+2,yy+9,3.4,'font-weight="700"');
+  p.a+=`<path d="M${M} ${y}h${w}v${PIE}h${-w}zM${M} ${y+12}h${w}M${c[1]} ${y}v${PIE}M${c[2]} ${y}v${PIE}M${c[3]} ${y}v${PIE}" fill="none" stroke="#14263f" stroke-width=".35"/>`
+   +cel(0,'Proyecto','Monoambientes')+cel(1,'Terreno construido','10 × 10 m')+cel(2,'Escala',p.E?'1:'+p.E:'Sin escala')+cel(3,'Hoja',`${i+1} de ${paginas.length}`)
+   +cel(0,'Propietario',pr.slice(0,34)||' ',y+12)+cel(1,'Dirección',di.slice(0,24)||' ',y+12)+cel(3,'Fecha',fe,y+12);
+  // regla para comprobar que la impresora respetó la escala
+  if(p.E){const u=[5,4,3,2,1].find(n=>n*1000/p.E<=c[3]-c[2]-10),d=1000/p.E;p.a+=Array.from({length:u},(_,q)=>`<rect x="${c[2]+3+q*d}" y="${y+18}" width="${d}" height="2" fill="${q%2?'#fff':'#14263f'}" stroke="#14263f" stroke-width=".2"/>`).join('')+T('0',c[2]+2.5,y+16.8,2.5)+T(`${u} m = ${(u*d/10).toFixed(1).replace('.',',')} cm`,c[2]+3+u*d,y+16.8,2.5,'text-anchor="end"')}
+  p.W=W;p.H=H});
+ let st=$('pg');if(!st){st=document.createElement('style');st.id='pg';document.head.append(st)}st.textContent=`@page{size:${W}mm ${H}mm;margin:0}`;
+ $('papel').innerHTML=paginas.map(p=>`<div class="pag${bn?' bn':''}" style="--w:${W}mm;--h:${H-.2}mm"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Arial,Helvetica,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>${p.a}${p.foto?`<image class="foto" x="${p.foto.x}" y="${p.foto.y}" width="${p.foto.w}" height="${p.foto.h}" href="${fotos[p.foto.m].url}"/>`:''}</svg></div>`).join('')||'<p>Elige al menos una hoja.</p>';
+ // en blanco y negro cada capa lleva un trazo distinto para no confundirlas
+ document.querySelectorAll('#papel [data-l]').forEach(e=>{e.style.display=capaOn[e.dataset.l]?'':'none';if(bn&&TRAZO[e.dataset.l]&&e.getAttribute('fill')=='none'&&+e.getAttribute('stroke-width')>=1.75){e.setAttribute('stroke-dasharray',TRAZO[e.dataset.l]);e.setAttribute('stroke-linecap','butt')}});
+ $('imp-pdf').disabled=$('imp-ya').disabled=!paginas.length;
+ try{localStorage.setItem('mono3d-imp',JSON.stringify({papel:$('imp-papel').value,prop:$('imp-prop').value,dir:$('imp-dir').value}))}catch(e){}}
+
+// PDF hecho a mano, sin librerías: una imagen por hoja, al tamaño real del papel
+async function pdf(){const bn=$('imp-bn').checked,dpi=220,im=[];
+ for(const [i,n] of [...document.querySelectorAll('#papel .pag>svg')].entries()){const p=paginas[i],c=document.createElement('canvas');c.width=Math.round(p.W/25.4*dpi);c.height=Math.round(p.H/25.4*dpi);
+  const q=n.cloneNode(true);q.querySelectorAll('.foto').forEach(e=>e.remove());q.setAttribute('width',c.width);q.setAttribute('height',c.height);
+  const g=new Image();g.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(q));await g.decode();
+  const x=c.getContext('2d'),k=c.width/p.W;x.drawImage(g,0,0,c.width,c.height);if(p.foto)x.drawImage(fotos[p.foto.m].c,p.foto.x*k,p.foto.y*k,p.foto.w*k,p.foto.h*k);
+  if(bn){const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let j=0;j<a.length;j+=4)a[j]=a[j+1]=a[j+2]=a[j]*.299+a[j+1]*.587+a[j+2]*.114;x.putImageData(d,0,0)}
+  im.push({b:new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/jpeg',.9))).arrayBuffer()),w:c.width,h:c.height,W:(p.W*72/25.4).toFixed(2),H:(p.H*72/25.4).toFixed(2)})}
+ const te=new TextEncoder(),o=[],pos=[];let L=0;const w=d=>{const b=typeof d=='string'?te.encode(d):d;o.push(b);L+=b.length},obj=(n,d)=>{pos[n]=L;w(n+' 0 obj\n');[].concat(d).forEach(w);w('\nendobj\n')};
+ w('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${im.length}/Kids[${im.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+ im.forEach((p,i)=>{const n=3+i*3,s=`q ${p.W} 0 0 ${p.H} 0 0 cm /I Do Q`;obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${p.W} ${p.H}]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);obj(n+1,`<</Length ${s.length}>>\nstream\n${s}\nendstream`);obj(n+2,[`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.b.length}>>\nstream\n`,p.b,'\nendstream'])});
+ const x=L,N=pos.length;w(`xref\n0 ${N}\n0000000000 65535 f \n`+pos.slice(1).map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+ return new Blob(o,{type:'application/pdf'})}
+
+// Dentro del enlace de Claude el navegador no deja imprimir: ahí se usa el PDF
+const enMarco=window.self!==window.top;$('imp-ya').hidden=enMarco;
+$('imp-ya').onclick=()=>window.print();
+$('imp-pdf').onclick=async()=>{const b=$('imp-pdf'),m=t=>$('imp-msg').textContent=t;b.disabled=true;m('Armando el PDF…');
+ try{const d=await pdf(),filename='planos-monoambientes.pdf';
+  if(enMarco){const s=window.claude&&await window.claude.use('downloads');if(!s)throw Error('sin descargas');await s.save({filename,data:d})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(d);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+  m('PDF listo. Ábrelo e imprímelo al 100 %.')}
+ catch(e){m('No se guardó el PDF. Vuelve a intentarlo, o abre la página desde el .zip en tu computadora.')}b.disabled=false};
+try{const g=JSON.parse(localStorage.getItem('mono3d-imp'))||{};if(PAPEL[g.papel])$('imp-papel').value=g.papel;$('imp-prop').value=g.prop||'';$('imp-dir').value=g.dir||''}catch(e){}
+document.querySelectorAll('#impop input,#impop select').forEach(e=>e.onchange=hojas);

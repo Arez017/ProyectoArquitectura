@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Monoambientes 3D</title>
 <!-- CAMBIO: descripción con los tres planos nuevos -->
-<meta name="claude:search" content="Maqueta 3D interactiva de una planta de cuatro monoambientes con pasillo, depósito y patio. Tiene tres planos: arquitectónico, eléctrico y sanitario. Se ven los cables, el agua y el desagüe por capas y en movimiento, en 3D o en plano con medidas, y se pueden hacer cortes, separar piezas y mover muebles.">
+<meta name="claude:search" content="Maqueta 3D interactiva de una planta de cuatro monoambientes con pasillo, depósito y patio. Tiene tres planos: arquitectónico, eléctrico y sanitario. Se ven los cables, el agua y el desagüe por capas y en movimiento, en 3D o en plano con medidas, con medidas y lavaplatos. Se pueden hacer cortes, separar piezas, mover muebles e imprimir los planos a escala o guardarlos en PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,6 +13,8 @@
   <div id="tags"></div>
   <!-- CAMBIO: hoja con el plano visto desde arriba -->
   <div id="hoja" hidden></div>
+  <!-- CAMBIO: vista previa de las hojas a imprimir -->
+  <div id="papel" hidden></div>
   <div id="info" role="status"></div>
 </div>
 <aside>
@@ -28,11 +30,26 @@
 <div class="g"><button id="flujo" aria-pressed="false">Ver cómo circula</button></div>
 </section>
 <section id="datos"></section>
+<!-- CAMBIO: apartado para imprimir -->
+<section id="impop" hidden>
+<h2>Hojas</h2><div id="imp-hojas"></div>
+<label class="ck"><input type="checkbox" id="imp-3d" checked> Agregar la vista 3D de cada plano</label>
+<label class="ck"><input type="checkbox" id="imp-bn"> Blanco y negro</label>
+<label for="imp-papel">Tamaño de hoja</label>
+<select id="imp-papel"><option value="carta">Carta (216 × 279 mm)</option><option value="oficio">Oficio (216 × 330 mm)</option><option value="a4">A4 (210 × 297 mm)</option><option value="a3">A3 (297 × 420 mm)</option></select>
+<label for="imp-prop">Propietario (opcional)</label><input type="text" id="imp-prop" autocomplete="off">
+<label for="imp-dir">Dirección (opcional)</label><input type="text" id="imp-dir" autocomplete="off">
+<div class="g top"><button id="imp-pdf" class="on">Guardar PDF</button><button id="imp-ya">Imprimir</button></div>
+<p id="imp-msg" role="status"></p>
+<p>Imprime al 100 %, sin «ajustar a la página», para que la escala salga bien. Mide la regla de la hoja para comprobarlo. Salen las capas que tengas prendidas.</p>
+</section>
 <div id="solo3d">
 <h2>Acercar a</h2><div class="g" id="rooms"></div>
 <div class="g top"><button id="solo" aria-pressed="false">Ver solo este</button></div>
 <h2>Ver</h2>
 <label class="ck"><input type="checkbox" id="etq" checked> Etiquetas</label>
+<!-- CAMBIO: medidas sobre la maqueta -->
+<label class="ck"><input type="checkbox" id="med" checked> Medidas</label>
 <label class="ck"><input type="checkbox" id="mob" checked> Muebles</label>
 <label>Transparencia de muros <input type="range" id="tr" min="0" max="0.95" step="0.05" value="0"></label>
 <h2>Cortes y piezas</h2>
@@ -51,5 +68,6 @@
 <script src="modelo.js"></script>
 <script src="planos.js"></script>
 <script src="script.js"></script>
+<script src="imprimir.js"></script>
 </body>
 </html>

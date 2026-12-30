@@ -28,3 +28,12 @@ table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px sol
 #hoja svg{display:block;font-family:system-ui,sans-serif;height:auto;flex:0 1 auto;width:min(100%,calc((100vh - 90px)*var(--r)))}
 #hoja svg.det{width:min(100%,500px)}
 @media (max-width:760px){body{flex-direction:column}#v{flex:none;height:54%}aside{width:auto;flex:1;min-height:0;border:0;border-top:1px solid var(--line)}#hoja{padding:50px 8px 16px}#hoja svg,#hoja svg.det{width:100%;min-width:0}#tags span{font-size:11px;padding:1px 5px}}
+/* CAMBIO: medidas en la maqueta, leyenda y apartado de impresión */
+#tags span.m{border:0;background:#14263f;color:#fff;border-radius:3px;padding:1px 4px;font-size:12px;font-variant-numeric:tabular-nums}
+#hoja svg.ley{width:min(100%,640px)}
+select,input[type=text]{font:inherit;font-size:16px;width:100%;min-height:42px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;margin-top:4px}
+#impop p{margin:10px 0 0}
+#papel{position:absolute;inset:0;overflow:auto;background:var(--bg);padding:20px 16px;display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-content:flex-start}
+.pag{background:#fff;flex:0 0 auto;width:min(100%,430px);box-shadow:0 1px 6px #0004}.pag svg{display:block;width:100%;height:auto;font-family:Arial,Helvetica,sans-serif}.pag.bn{filter:grayscale(1)}
+@media (max-width:760px){#tags span.m{font-size:10px;padding:0 3px}}
+@media print{html,body{height:auto;background:#fff;padding:0}:root{padding:0}body{display:block}aside,#tags,#hoja,#info,canvas{display:none!important}#v{height:auto;overflow:visible;position:static}#papel{position:static;display:block;padding:0;background:#fff;overflow:visible}.pag{width:var(--w);height:var(--h);box-shadow:none;break-after:page;overflow:hidden}.pag:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
