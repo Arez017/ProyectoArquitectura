@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Monoambientes 3D</title>
 <!-- CAMBIO: descripción con los tres planos nuevos -->
-<meta name="claude:search" content="Maqueta 3D interactiva de una planta de cuatro monoambientes con pasillo, depósito y patio. Tiene tres planos: arquitectónico, eléctrico y sanitario. Se ven los cables, el agua y el desagüe por capas y en movimiento, en 3D o en plano con medidas, con medidas y lavaplatos. Se pueden hacer cortes, separar piezas, mover muebles, ver a una persona caminar por el cuarto e imprimir los planos a escala o guardarlos en PDF.">
+<meta name="claude:search" content="Maqueta 3D interactiva de una planta de cuatro monoambientes con pasillo, depósito y patio. Tiene tres planos: arquitectónico, eléctrico y sanitario. Se ven los cables, el agua y el desagüe por capas y en movimiento, en 3D o en plano con medidas. Se pueden hacer cortes, separar piezas, mover muebles, ver a una persona caminar por los cuartos y el depósito, e imprimir los planos a escala o guardarlos en PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,10 +12,10 @@
 <div id="v">
   <div id="tags"></div>
   <!-- CAMBIO: hoja con el plano visto desde arriba -->
-  <div id="hoja" hidden></div>
+  <div id="hoja" class="b" hidden></div>
   <!-- CAMBIO: vista previa de las hojas a imprimir -->
   <div id="papel" hidden></div>
-  <!-- CAMBIO v8: lupa del plano 2D, en la de 2,30 -->
+  <!-- CAMBIO v8: lupa del plano 2D -->
   <div id="zoom" hidden><button id="z-m" aria-label="Alejar">−</button><button id="z-a">Ajustar</button><button id="z-p" aria-label="Acercar">+</button></div>
   <div id="info" role="status"></div>
 </div>
@@ -24,14 +24,25 @@
 <!-- CAMBIO: selector de los tres planos y de la vista -->
 <div class="seg" id="planos"></div>
 <div class="seg" id="vista"></div>
-<div id="distri"><h2>Distribución</h2><div class="g" id="modes"></div></div>
-<!-- CAMBIO v10: puerta corrediza del depósito, en la de 2,30 -->
+<!-- CAMBIO v10: puerta corrediza del depósito -->
 <div class="g top"><button id="por" hidden>Abrir puerta del depósito</button><button id="chi" hidden>Abrir puerta chica</button><!-- CAMBIO v14 --><button id="ban" hidden>Abrir puertas de los baños</button></div>
-<!-- CAMBIO v8: qué plano ver en la de 2,30 -->
+<!-- CAMBIO v28: con techo, con cielo falso o abierto -->
+<div id="cubre" hidden><h2>Techo</h2><div class="seg" id="cub"></div></div>
+<!-- CAMBIO v32: simulador de consumo, en el plano eléctrico -->
+<section id="sim" hidden>
+<h2>Simular consumo</h2>
+<div class="g" id="sim-c"></div>
+<p id="sim-msg" role="status"></p>
+<div class="g"><button id="sim-todo">Prender todo</button><button id="sim-nada">Apagar todo</button></div>
+<div id="sim-l"></div>
+<div id="sim-r"></div>
+<p id="sim-t"></p>
+</section>
+<!-- CAMBIO v8: qué plano 2D ver -->
 <div class="seg top" id="sub2" hidden></div>
-<!-- CAMBIO v7: persona que camina por el cuarto, solo en la de 2,30 -->
+<!-- CAMBIO v7: persona que camina. CAMBIO v40: también por el depósito -->
 <section id="andar" hidden>
-<h2>Caminar por el cuarto</h2>
+<h2>Caminar por la casa</h2>
 <div class="g" id="and-c"></div>
 <div class="g top"><button id="and-ir">Empezar a caminar</button><button id="and-fin" hidden>Terminar</button></div>
 <div class="seg top" id="and-v"></div>
@@ -50,7 +61,7 @@
 <section id="impop" hidden>
 <h2>Hojas</h2>
 <!-- CAMBIO v13 -->
-<div class="g"><button id="imp-todo">Todas</button><button id="imp-290">Solo 2,90</button><button id="imp-230">Solo 2,30</button></div>
+<div class="g"><button id="imp-todo">Todas</button><button id="imp-nada">Ninguna</button></div>
 <div id="imp-hojas"></div>
 <label class="ck"><input type="checkbox" id="imp-3d" checked> Agregar la vista 3D de cada plano</label>
 <label class="ck"><input type="checkbox" id="imp-bn"> Blanco y negro</label>
@@ -68,12 +79,12 @@
 <h2>Ver</h2>
 <label class="ck"><input type="checkbox" id="etq" checked> Etiquetas</label>
 <!-- CAMBIO: medidas sobre la maqueta -->
-<label class="ck"><input type="checkbox" id="med" checked> Medidas</label>
+<label class="ck"><input type="checkbox" id="med"> Medidas</label>
 <label class="ck" id="mub-l" hidden><input type="checkbox" id="mub" checked> Medidas de muebles y baño</label>
 <label class="ck"><input type="checkbox" id="mob" checked> Muebles</label>
 <label>Transparencia de muros <input type="range" id="tr" min="0" max="0.95" step="0.05" value="0"></label>
 <h2>Cortes y piezas</h2>
-<label>Corte en altura <input type="range" id="ch" min="0.15" max="2.6" step="0.05" value="1.6"></label>
+<label>Corte en altura <input type="range" id="ch" min="0.15" max="2.6" step="0.05" value="2.6"></label>
 <label>Corte de frente a fondo <input type="range" id="cz" min="0" max="10" step="0.1" value="0"></label>
 <label>Corte de lado a lado <input type="range" id="cx" min="0" max="10" step="0.1" value="10"></label>
 <label>Separar en piezas <input type="range" id="ex" min="0" max="2" step="0.05" value="0"></label>
@@ -87,6 +98,7 @@
 <script src="three.min.js"></script>
 <script src="modelo.js"></script>
 <script src="planos.js"></script>
+<script src="simular.js"></script>
 <script src="script.js"></script>
 <script src="caminar.js"></script>
 <script src="imprimir.js"></script>
