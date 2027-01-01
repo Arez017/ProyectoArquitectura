@@ -37,3 +37,18 @@ select,input[type=text]{font:inherit;font-size:16px;width:100%;min-height:42px;c
 .pag{background:#fff;flex:0 0 auto;width:min(100%,430px);box-shadow:0 1px 6px #0004}.pag svg{display:block;width:100%;height:auto;font-family:Arial,Helvetica,sans-serif}.pag.bn{filter:grayscale(1)}
 @media (max-width:760px){#tags span.m{font-size:10px;padding:0 3px}}
 @media print{html,body{height:auto;background:#fff;padding:0}:root{padding:0}body{display:block}aside,#tags,#hoja,#info,canvas{display:none!important}#v{height:auto;overflow:visible;position:static}#papel{position:static;display:block;padding:0;background:#fff;overflow:visible}.pag{width:var(--w);height:var(--h);box-shadow:none;break-after:page;overflow:hidden}.pag:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* CAMBIO v7: caminata */
+#and-l{margin:8px 0 0;padding-left:22px}#and-l li{padding:2px 6px;border-radius:5px}#and-l li.on{background:var(--hi);color:var(--hit)}#and-l li.no{text-decoration:line-through;opacity:.7}
+#andar p{margin:8px 0 0}#andar p:empty,#and-l:empty{display:none}.seg.top{margin-top:8px}
+#tags span.ang{--c:#c0392b;color:#a82315}
+#and-l li::marker{color:var(--ink)}
+/* CAMBIO v8: plano de 2,30 con pestañas y lupa */
+#hoja.b{display:block;cursor:grab}#hoja.b.agarra{cursor:grabbing;user-select:none}
+#hoja.b svg{margin:0 auto 20px;max-width:none}#hoja.b svg:not(.ley){width:calc(min(100%,(100vh - 90px)*var(--r))*var(--z,1))}
+#zoom{position:absolute;right:14px;top:8px;z-index:2;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 8px #0003}
+#zoom button{border:0;border-radius:8px;min-width:44px;min-height:40px;font-size:18px}#zoom #z-a{font-size:14px;min-width:84px}#zoom button:disabled{opacity:.4;cursor:default}
+@media (max-width:760px){#hoja.b svg:not(.ley){width:calc(100%*var(--z,1))}#zoom{top:auto;bottom:10px;right:10px}}
+#datos.b td+td{white-space:nowrap}
+tr.rojo td{color:#b3261e;font-weight:600}:root[data-theme=dark] tr.rojo td{color:#ff9d94}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) tr.rojo td{color:#ff9d94}}
+@media print{#zoom{display:none!important}}

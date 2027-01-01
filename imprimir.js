@@ -1,17 +1,20 @@
 // NUEVO: apartado de impresión. Arma hojas a escala (en milímetros), con vista previa, y las imprime o las guarda en PDF.
 const PAPEL={carta:[216,279],oficio:[216,330],a4:[210,297],a3:[297,420]};
 // ppm: puntos del dibujo por cada metro real; con eso sale la escala
-const HOJAS={a:{t:'Plano arquitectónico, dormitorio de 2,90 m',m:'a',ppm:51,i:0},b:{t:'Plano arquitectónico, dormitorio de 2,30 m',m:'b',ppm:51,i:0},e:{t:'Plano eléctrico',m:'e',ppm:62,i:0},f:{t:'Plano sanitario',m:'f',ppm:43,i:0},d:{t:'Detalle de baños y lavaplatos',m:'f',ppm:106,i:1}};
+const HOJAS={a:{t:'Plano arquitectónico, dormitorio de 2,90 m',m:'a',ppm:51,i:0},b:{t:'Plano arquitectónico, dormitorio de 2,30 m',m:'b',ppm:51,i:0},g:{t:'Cuarto de 2,30 con medidas de cada mueble y del baño',m:'b',ppm:100,i:1,dt:'bm',esc:[25,40,50,75],sl:1},c:{t:'Cuarto de 2,30 con medidas para caminar',m:'b',ppm:100,i:2,dt:'bc',esc:[25,50,75],sl:1},e:{t:'Plano eléctrico',m:'e',ppm:62,i:0},f:{t:'Plano sanitario',m:'f',ppm:43,i:0},d:{t:'Detalle de baños y lavaplatos',m:'f',ppm:106,i:1},
+ // CAMBIO v13: instalaciones sobre la de 2,30
+ e2:{t:'Plano eléctrico, dormitorio de 2,30 m',m:'g',ppm:62,i:0},e3:{t:'Instalación eléctrica de un cuarto, 2,30 m',m:'g',ppm:110,i:1,dt:'gp',esc:[25,40,50,75],sl:1},f2:{t:'Plano sanitario, dormitorio de 2,30 m',m:'h',ppm:43,i:0},d2:{t:'Detalle de baños y lavaplatos, 2,30 m',m:'h',ppm:96,i:1}};
 const ESCALAS=[20,25,50,75,100,125,150,200,250],TRAZO={toma:'7 4',ilum:'2 4',ducha:'10 4 2 4',agua:'8 4'};
 let fotos={},paginas=[];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 $('imp-hojas').innerHTML=Object.entries(HOJAS).map(([k,h])=>`<label class="ck"><input type="checkbox" id="imp-h-${k}" checked> ${h.t}</label>`).join('');
 
+// CAMBIO v8: dos hojas del cuarto de 2,30: medidas de muebles y anchos para caminar
 // Foto de la maqueta para cada plano: usa la misma maqueta y luego deja todo como estaba
 function sacarFotos(ms){const ids=['mob','etq','med'],rs=['tr','ch','cz','cx','ex'],g={mode,room,solo,cam:{...cam,t:cam.t.clone()},c:ids.map(i=>$(i).checked),r:rs.map(i=>$(i).value)},W=1800,H=1240,z=1.7;
  R.setPixelRatio(1);R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();
  for(const m of ms){mode=m;solo=false;const a=m=='a'||m=='b';ids.forEach(i=>$(i).checked=true);$('mob').checked=a;$('tr').value=a?0:.8;$('ch').value=a?1.6:2.6;$('cz').value=0;$('cx').value=10;$('ex').value=0;
-  cam.a=-.5;cam.e=.95;build();focus('all');cam.r=m=='f'?35:24.5;draw();
+  cam.a=-.5;cam.e=.95;build();focus('all');cam.r=m=='f'||m=='h'?35:24.5;draw();
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(R.domElement,0,0,W,H);
   x.textAlign='center';x.textBaseline='middle';x.font=`700 ${13*z}px Arial,sans-serif`;
   for(const q of etiquetas(W,H,z)){const w=q.a*2,h=(q.t.cota?17:22)*z;x.fillStyle=q.t.cota?'#14263f':'#fff';x.fillRect(q.x-w/2,q.y-h/2,w,h);if(!q.t.cota){x.strokeStyle='#1f3864';x.lineWidth=2;x.strokeRect(q.x-w/2,q.y-h/2,w,h)}x.fillStyle=q.t.cota?'#fff':'#14263f';x.fillText(q.t.e.textContent,q.x,q.y)}
@@ -23,7 +26,7 @@ const T=(t,x,y,s,o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="#14263f"
 function partir(t,n){const o=[''];for(const p of t.split(' ')){if((o[o.length-1]+' '+p).trim().length>n)o.push(p);else o[o.length-1]=(o[o.length-1]+' '+p).trim()}return o}
 // Tabla de datos y pendientes en dos columnas; devuelve el dibujo y su alto
 function bloque(m,x,y,w){const d=DATOS[m],c=(w-8)/2,F=3,L=4.6;let a=T(d.t,x,y+4,3.6,'font-weight="700"'),h=9;
- for(const [k,v] of d.f){const p=partir(v,Math.floor(c*.52/F/.5));a+=T(k,x,y+h+1,F);p.forEach((q,i)=>a+=T(q,x+c,y+h+1+i*3.8,F,'text-anchor="end"'));h+=L+(p.length-1)*3.8;a+=`<path d="M${x} ${y+h-2}h${c}" stroke="#b9c8da" stroke-width=".2"/>`}
+ for(const [k,v0,rj] of d.f){const v=v0+(rj?', angosto':''),p=partir(v,Math.floor(c*.52/F/.5));a+=T(k,x,y+h+1,F);p.forEach((q,i)=>a+=T(q,x+c,y+h+1+i*3.8,F,'text-anchor="end"'));h+=L+(p.length-1)*3.8;a+=`<path d="M${x} ${y+h-2}h${c}" stroke="#b9c8da" stroke-width=".2"/>`}
  let h2=0;if(d.l){const X=x+c+8;a+=T(d.p,X,y+4,3.6,'font-weight="700"');h2=9;for(const q of d.l){partir(q,Math.floor(c/F/.5)-3).forEach((r,i)=>{a+=T((i?'   ':'• ')+r,X,y+h2+1,F,'xml:space="preserve"');h2+=4});h2+=1}}
  return {a,h:Math.max(h,h2)}}
 
@@ -32,10 +35,10 @@ function hojas(){const [W,H]=PAPEL[$('imp-papel').value],bn=$('imp-bn').checked,
  if(con3d){const f=ms.filter(m=>!fotos[m]);if(f.length)sacarFotos(f)}
  paginas=[];const datosDe={};
  for(const k of sel){const h=HOJAS[k],s=PLANOS[h.m][h.i],vb=s.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number),mw=vb[2]/h.ppm,mh=vb[3]/h.ppm;
-  const ls=PLANOS['l'+(h.m=='b'?'a':h.m)][0],lv=ls.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number),lw=Math.min(w,lv[2]*.28),lh=lw*lv[3]/lv[2],top=M+12;
-  const E=ESCALAS.find(e=>mw*1000/e<=w&&mh*1000/e<=fin-top-lh-4)||300,pw=mw*1000/E,ph=mh*1000/E;
-  let a=T(h.t,M,M+6,5.5,'font-weight="700"')+s.replace('<svg ',`<svg x="${(W-pw)/2}" y="${top}" width="${pw}" height="${ph}" `)+ls.replace('<svg ',`<svg x="${(W-lw)/2}" y="${top+ph+3}" width="${lw}" height="${lh}" `),y=top+ph+lh+9;
-  if(!datosDe[h.m]){const b=bloque(h.m,M,y,w);if(y+b.h<=fin){a+=b.a;datosDe[h.m]=1}}
+  const ls=PLANOS['l'+h.m][0],lv=ls.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number),lw=Math.min(w,lv[2]*.28),lh=h.sl?0:lw*lv[3]/lv[2],top=M+12;
+  const E=(h.esc||ESCALAS).find(e=>mw*1000/e<=w&&mh*1000/e<=fin-top-lh-4)||300,pw=mw*1000/E,ph=mh*1000/E;
+  let a=T(h.t,M,M+6,5.5,'font-weight="700"')+s.replace('<svg ',`<svg x="${(W-pw)/2}" y="${top}" width="${pw}" height="${ph}" `)+(h.sl?'':ls.replace('<svg ',`<svg x="${(W-lw)/2}" y="${top+ph+3}" width="${lw}" height="${lh}" `)),y=top+ph+lh+9;
+  const dt=h.dt||h.m;if(!datosDe[dt]){const b=bloque(dt,M,y,w);if(y+b.h<=fin){a+=b.a;datosDe[dt]=1}}
   paginas.push({t:h.t,E,a,m:h.m})}
  // vista 3D, con los datos debajo si no entraron en la hoja del plano
  for(const m of ms){const p={t:'Vista 3D: '+MODES[m].toLowerCase(),a:'',m};if(con3d){const h=w*fotos[m].r;p.foto={x:M,y:M+12,w,h,m};p.a=T(p.t,M,M+6,5.5,'font-weight="700"')}
@@ -81,3 +84,5 @@ $('imp-pdf').onclick=async()=>{const b=$('imp-pdf'),m=t=>$('imp-msg').textConten
  catch(e){m('No se guardó el PDF. Vuelve a intentarlo, o abre la página desde el .zip en tu computadora.')}b.disabled=false};
 try{const g=JSON.parse(localStorage.getItem('mono3d-imp'))||{};if(PAPEL[g.papel])$('imp-papel').value=g.papel;$('imp-prop').value=g.prop||'';$('imp-dir').value=g.dir||''}catch(e){}
 document.querySelectorAll('#impop input,#impop select').forEach(e=>e.onchange=hojas);
+// CAMBIO v13: elegir de un toque las hojas de una distribución
+for(const [id,f] of [['imp-todo',()=>1],['imp-290',m=>'aef'.includes(m)],['imp-230',m=>'bgh'.includes(m)]])$(id).onclick=()=>{for(const k in HOJAS)$('imp-h-'+k).checked=!!f(HOJAS[k].m);hojas()};
